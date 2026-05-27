@@ -1,33 +1,47 @@
-HELP.md
-target/
-.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
+# Task 2 — ConcurrentModificationException Analysis
 
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+## 1. What is the exact cause of ConcurrentModificationException in Java?
 
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
+ConcurrentModificationException occurs when a collection is structurally modified
+while it is being iterated using an Iterator, enhanced for-loop, or stream operation,
+except through the iterator’s own safe modification methods.
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
+This commonly happens when elements are added or removed from a collection
+during iteration.
 
-### VS Code ###
-.vscode/
+---
+
+## 2. What code pattern at line 142 most likely triggered this error?
+
+Most likely code pattern:
+
+```java
+for (Transaction txn : transactions) {
+    if (invalid(txn)) {
+        transactions.remove(txn);
+    }
+}
+```
+
+The collection is being modified directly while iterating over it.
+
+---
+
+## 3. Provide the minimal code change that resolves this safely.
+
+Use Iterator.remove() instead of modifying the collection directly.
+
+```java
+Iterator<Transaction> it = transactions.iterator();
+
+while (it.hasNext()) {
+    Transaction txn = it.next();
+
+    if (invalid(txn)) {
+        it.remove();
+    }
+}
+```
+
+This safely removes elements during iteration without triggering
+ConcurrentModificationException.
